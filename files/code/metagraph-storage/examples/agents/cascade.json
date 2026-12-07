@@ -1,0 +1,15 @@
+{
+  "name": "Каскад",
+  "rules": [
+    {
+      "name": "Выключить",
+      "pattern": { "nodes": [ { "var": "?l", "type_name": "Лампа", "where": [["состояние", "=", "вкл"]] } ] },
+      "ops": [ { "op": "set_attr", "element": "?l", "name": "состояние", "value": "выкл" } ]
+    },
+    {
+      "name": "Включить",
+      "pattern": { "nodes": [ { "var": "?l", "type_name": "Лампа", "where": [["состояние", "=", "выкл"]] } ] },
+      "ops": [ { "op": "set_attr", "element": "?l", "name": "состояние", "value": "вкл" } ]
+    }
+  ]
+}

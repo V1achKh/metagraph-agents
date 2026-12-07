@@ -1,0 +1,27 @@
+{
+  "name": "Карточки",
+  "rules": [
+    {
+      "name": "Карточка студента",
+      "salience": 0,
+      "pattern": {
+        "nodes": [
+          { "var": "?s", "type_name": "Student", "where": [["course", ">=", 2]] },
+          { "var": "?g", "type_name": "Group" }
+        ],
+        "links": [
+          { "var": "?e", "kind": "edge", "from": "?s", "to": "?g", "where": [["label", "=", "учится в"]] }
+        ],
+        "not": [
+          { "nodes": [ { "var": "?k", "type_name": "Карточка" } ],
+            "links": [ { "kind": "edge", "from": "?k", "to": "?s" } ] }
+        ]
+      },
+      "ops": [
+        { "op": "create_element", "type_name": "Карточка", "as": "?c", "attrs": { "name": "?s.name", "group": "?g.name" } },
+        { "op": "create_edge", "from": "?c", "to": "?s" },
+        { "op": "create_edge", "from": "?c", "to": "?g" }
+      ]
+    }
+  ]
+}

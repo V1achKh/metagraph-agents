@@ -1,0 +1,57 @@
+{
+  "name": "Проверка заполненности",
+  "rules": [
+    {
+      "name": "Не заполнен email",
+      "pattern": {
+        "nodes": [ { "var": "?s", "type_name": "Student", "where": [["email", "missing"]] } ],
+        "not": [
+          { "nodes": [ { "var": "?z", "type_name": "Замечание", "where": [["поле", "=", "email"]] } ],
+            "links": [ { "kind": "edge", "from": "?z", "to": "?s" } ] }
+        ]
+      },
+      "ops": [
+        { "op": "create_element", "type_name": "Замечание", "as": "?n",
+          "attrs": { "поле": "email", "текст": "не заполнен email", "студент": "?s.name" } },
+        { "op": "create_edge", "from": "?n", "to": "?s" }
+      ]
+    },
+    {
+      "name": "email заполнен: снять замечание",
+      "pattern": {
+        "nodes": [
+          { "var": "?z", "type_name": "Замечание", "where": [["поле", "=", "email"]] },
+          { "var": "?s", "type_name": "Student", "where": [["email", "exists"]] }
+        ],
+        "links": [ { "kind": "edge", "from": "?z", "to": "?s" } ]
+      },
+      "ops": [ { "op": "disable_element", "element": "?z" } ]
+    },
+    {
+      "name": "Не заполнен телефон",
+      "pattern": {
+        "nodes": [ { "var": "?s", "type_name": "Student", "where": [["телефон", "missing"]] } ],
+        "not": [
+          { "nodes": [ { "var": "?z", "type_name": "Замечание", "where": [["поле", "=", "телефон"]] } ],
+            "links": [ { "kind": "edge", "from": "?z", "to": "?s" } ] }
+        ]
+      },
+      "ops": [
+        { "op": "create_element", "type_name": "Замечание", "as": "?n",
+          "attrs": { "поле": "телефон", "текст": "не заполнен телефон", "студент": "?s.name" } },
+        { "op": "create_edge", "from": "?n", "to": "?s" }
+      ]
+    },
+    {
+      "name": "Телефон заполнен: снять замечание",
+      "pattern": {
+        "nodes": [
+          { "var": "?z", "type_name": "Замечание", "where": [["поле", "=", "телефон"]] },
+          { "var": "?s", "type_name": "Student", "where": [["телефон", "exists"]] }
+        ],
+        "links": [ { "kind": "edge", "from": "?z", "to": "?s" } ]
+      },
+      "ops": [ { "op": "disable_element", "element": "?z" } ]
+    }
+  ]
+}

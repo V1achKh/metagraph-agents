@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/MetagraphStorage.Demo/MetagraphStorage.Demo.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/MetagraphAgents.Core/MetagraphAgents.Core.csproj" />
+    <Project Path="src/MetagraphStorage.Core/MetagraphStorage.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MetagraphStorage.Tests/MetagraphStorage.Tests.csproj" />
+  </Folder>
+</Solution>

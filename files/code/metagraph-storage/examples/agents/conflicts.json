@@ -1,0 +1,31 @@
+{
+  "name": "Обнаружение противоречий",
+  "rules": [
+    {
+      "name": "Пересечение назначений",
+      "pattern": {
+        "distinct": true,
+        "nodes": [
+          { "var": "?p", "type_name": "Преподаватель" },
+          { "var": "?a", "type_name": "Назначение" },
+          { "var": "?b", "type_name": "Назначение" }
+        ],
+        "links": [
+          { "kind": "edge", "from": "?a", "to": "?p" },
+          { "kind": "edge", "from": "?b", "to": "?p" }
+        ],
+        "join": [ ["?a.действует_с", "<=", "?b.действует_по"], ["?b.действует_с", "<=", "?a.действует_по"] ],
+        "not": [
+          { "nodes": [ { "var": "?k", "type_name": "Конфликт" } ],
+            "links": [ { "kind": "edge", "from": "?k", "to": "?a" }, { "kind": "edge", "from": "?k", "to": "?b" } ] }
+        ]
+      },
+      "ops": [
+        { "op": "create_element", "type_name": "Конфликт", "as": "?c",
+          "attrs": { "преподаватель": "?p.name", "первое": "?a.name", "второе": "?b.name" } },
+        { "op": "create_edge", "from": "?c", "to": "?a" },
+        { "op": "create_edge", "from": "?c", "to": "?b" }
+      ]
+    }
+  ]
+}

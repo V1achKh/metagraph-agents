@@ -1,0 +1,39 @@
+{
+  "name": "Уведомления",
+  "rules": [
+    {
+      "name": "Уведомить о замечании",
+      "pattern": {
+        "nodes": [
+          { "var": "?z", "type_name": "Замечание" },
+          { "var": "?s", "type_name": "Student" }
+        ],
+        "links": [ { "kind": "edge", "from": "?z", "to": "?s" } ],
+        "not": [
+          { "nodes": [ { "var": "?u", "type_name": "Уведомление" } ],
+            "links": [ { "kind": "edge", "from": "?u", "to": "?z" } ] }
+        ]
+      },
+      "ops": [
+        { "op": "create_element", "type_name": "Уведомление", "as": "?n",
+          "attrs": { "тема": "Неполные данные", "кому": "?s.name", "текст": "?z.текст", "статус": "новое" } },
+        { "op": "create_edge", "from": "?n", "to": "?z" }
+      ]
+    },
+    {
+      "name": "Уведомить о конфликте",
+      "pattern": {
+        "nodes": [ { "var": "?k", "type_name": "Конфликт" } ],
+        "not": [
+          { "nodes": [ { "var": "?u", "type_name": "Уведомление" } ],
+            "links": [ { "kind": "edge", "from": "?u", "to": "?k" } ] }
+        ]
+      },
+      "ops": [
+        { "op": "create_element", "type_name": "Уведомление", "as": "?n",
+          "attrs": { "тема": "Пересечение назначений", "кому": "?k.преподаватель", "первое": "?k.первое", "второе": "?k.второе", "статус": "новое" } },
+        { "op": "create_edge", "from": "?n", "to": "?k" }
+      ]
+    }
+  ]
+}
