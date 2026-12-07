@@ -59,7 +59,7 @@ public sealed class DemoAgentsTests(PostgresFixture pg, ITestOutputHelper output
         Assert.Equal(3, await E.Engine.RunToQuiescenceAsync());
         var remarks = await E.ActiveOfType("Замечание");
         Assert.Equal(["Анна/email", "Анна/телефон", "Иван/телефон"],
-            remarks.Select(r => $"{r.Get("студент")!.Text}/{r.Get("поле")!.Text}").Order());
+            remarks.Select(r => $"{r.Get("студент")!.Text}/{r.Get("поле")!.Text}").Order(StringComparer.Ordinal));
 
         // Иван заполнил телефон — замечание снято; стёр email — появилось новое замечание
         await E.Commit(new SetAttr { Element = ivan, Name = "телефон", Value = "+7 900 000-00-02" });
