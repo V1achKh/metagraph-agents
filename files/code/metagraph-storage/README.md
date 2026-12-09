@@ -7,6 +7,7 @@
 | [MetagraphStorage.Core](src/MetagraphStorage.Core) | Миграции PostgreSQL, операции изменения графа, чтение снимков и журнала событий |
 | [MetagraphAgents.Core](src/MetagraphAgents.Core) | Каталог агентов, сопоставление шаблонов, исполнение правил и фоновая служба |
 | [MetagraphStorage.Demo](examples/MetagraphStorage.Demo) | Консольная программа, которая создаёт пример графа и запускает агентов |
+| [MetagraphStorage.CentralApi](examples/MetagraphStorage.CentralApi/README.md) | Консольный режим чтения центрального API и подготовки предложения по совпадению |
 | [MetagraphStorage.Tests](tests/MetagraphStorage.Tests) | Тесты хранилища, среды агентов и демонстрационных правил на PostgreSQL |
 
 ## Правило для произвольных типов
@@ -71,5 +72,6 @@
 - [DemoAgentsTests.cs](tests/MetagraphStorage.Tests/DemoAgentsTests.cs) запускает те же JSON-правила, что и демо.
 - [NetworkEquivalenceTests.cs](tests/MetagraphStorage.Tests/NetworkEquivalenceTests.cs) сравнивает совпадения инкрементального движка с полным пересчётом после каждого пакета изменений.
 - [RegressionTests.cs](tests/MetagraphStorage.Tests/RegressionTests.cs) покрывает очередь активаций, симметричные совпадения, большие пакеты событий и масштабирование сопоставления.
+- [CentralApiTests.cs](tests/MetagraphStorage.Tests/CentralApiTests.cs) проверяет HTTP-запросы и запуск правил на подменном транспорте. Для этих тестов PostgreSQL и внешний сервер не требуются.
 
 Тестовый процесс использует `MG_TEST_CONNECTION`. На Linux при отсутствии этой переменной [PostgresFixture](tests/MetagraphStorage.Tests/PostgresFixture.cs) пытается запустить временный кластер из установленного PostgreSQL в `/usr/lib/postgresql`. На Windows задайте строку подключения к отдельной пустой базе.

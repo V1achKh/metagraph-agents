@@ -91,7 +91,7 @@ public sealed class ActivationExecutor : IActivationExecutor
             if (a.Rule.Agent.Mode == AgentDef.Proposal) { status = RunStatus.AwaitingApproval; error = "режим proposal пока не реализован (шаг 7 плана)"; goto done; }
             if (depth > _opt.MaxCascadeDepth) { status = RunStatus.Failed; state = "failed"; error = $"cascade_depth {depth} > {_opt.MaxCascadeDepth}"; goto done; }
 
-            var cs = Build(a, depth);
+            var cs = BuildChangeSet(_wm, a, depth, _opt.ProtectSystemElements);
             csId = cs.ChangeSetId;
             // WaitAsync: писатель не принимает токен, а таймаут должен сработать, даже если он завис.
             // Повтор безопасен: changeset_id детерминированный, уже применённый ChangeSet второй раз не запишется.
@@ -145,10 +145,11 @@ public sealed class ActivationExecutor : IActivationExecutor
 
     /// <summary>Собрать ChangeSet по текущей рабочей памяти. Предусловия («связанные элементы не отключены»,
     /// «прочитанное не изменилось») закрывают окно между рабочей памятью и записью.</summary>
-    private ChangeSet Build(Activation a, int depth)
+    internal static ChangeSet BuildChangeSet(WorkingMemory memory, Activation a, int depth,
+        bool protectSystemElements, bool attachCreatedToScope = true)
     {
         var vars = a.Match.Vars;
-        ElementInfo Elem(string v) => _wm.Get(vars[v]) ?? throw new InvalidOperationException($"элемент {vars[v]} не найден в рабочей памяти");
+        ElementInfo Elem(string v) => memory.Get(vars[v]) ?? throw new InvalidOperationException($"элемент {vars[v]} не найден в рабочей памяти");
 
         var preconditions = new List<Precondition>();
         foreach (var id in vars.Values.Distinct()) preconditions.Add(new Exists(id));     // связанные элементы не отключены
@@ -180,14 +181,14 @@ public sealed class ActivationExecutor : IActivationExecutor
 
         void CheckNotProtected(string? v)
         {
-            if (!_opt.ProtectSystemElements || v is null || !vars.ContainsKey(v)) return;
+            if (!protectSystemElements || v is null || !vars.ContainsKey(v)) return;
             if (WorkingMemory.SystemKind(Elem(v)) is { } kind)
                 throw new RuleException($"операция над системным элементом kind={kind} допускается только через proposal (раздел 12.8)");
         }
 
         // Агент с областью: созданная им вершина вкладывается в первый корень области, иначе агент не увидит
         // собственный результат (и условие not на него не сработает). Явное вложение в правиле имеет приоритет.
-        var scopeRoot = a.Rule.View.Scope?.Roots.FirstOrDefault();
+        var scopeRoot = attachCreatedToScope ? a.Rule.View.Scope?.Roots.FirstOrDefault() : null;
         var explicitChildren = a.Rule.Def.Ops.Where(o => o.Op == OpNames.Include).Select(o => o.Child).ToHashSet();
 
         var ops = new List<Operation>();

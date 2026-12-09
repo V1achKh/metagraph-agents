@@ -1,0 +1,30 @@
+{
+  "name": "Сборка результата по данным API",
+  "rules": [
+    {
+      "name": "Создать метавершину по данным пакета",
+      "pattern": {
+        "distinct": true,
+        "nodes": [
+          { "var": "?bundle", "type_name": "InputBundle" },
+          { "var": "?left", "type_name": "InputA", "where": [["name", "exists"]] },
+          { "var": "?right", "type_name": "InputB", "where": [["name", "exists"]] }
+        ],
+        "links": [
+          { "kind": "include", "from": "?bundle", "to": "?left" },
+          { "kind": "include", "from": "?bundle", "to": "?right" }
+        ]
+      },
+      "ops": [
+        {
+          "op": "create_element",
+          "type_name": "Result",
+          "as": "?result",
+          "attrs": { "left": "?left.name", "right": "?right.name" }
+        },
+        { "op": "include", "parent": "?result", "child": "?left" },
+        { "op": "include", "parent": "?result", "child": "?right" }
+      ]
+    }
+  ]
+}

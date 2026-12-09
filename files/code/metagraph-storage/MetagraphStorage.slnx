@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/examples/">
+    <Project Path="examples/MetagraphStorage.CentralApi/MetagraphStorage.CentralApi.csproj" />
     <Project Path="examples/MetagraphStorage.Demo/MetagraphStorage.Demo.csproj" />
   </Folder>
   <Folder Name="/src/">
