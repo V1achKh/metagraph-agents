@@ -18,6 +18,12 @@ using MetagraphAgents.Net;
 using MetagraphStorage;
 using Npgsql;
 
+if (args.Contains("--compare-matching"))
+{
+    MatchingComparison.Run(Console.Out);
+    return;
+}
+
 var cs = Environment.GetEnvironmentVariable("MG_CONNECTION")
          ?? args.FirstOrDefault(a => !a.StartsWith("--"))
          ?? throw new InvalidOperationException("Укажите строку подключения в MG_CONNECTION или первым аргументом");
