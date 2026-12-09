@@ -22,6 +22,15 @@ dotnet test ./files/code/metagraph-storage/MetagraphStorage.slnx
 
 Демо показывает исполнение правил в фоне, область действия агента, добавление агента во время работы и ограничение глубины каскада. Чтобы включить замер сопоставления с 1000 сгенерированных правил, запустите демо на пустой базе без `-- --no-measure`.
 
+Для пошагового показа используйте отдельную пустую базу и флаг `--trace-card`.
+
+```powershell
+$env:MG_CONNECTION = 'Host=localhost;Username=postgres;Database=mgtrace'
+dotnet run --project ./files/code/metagraph-storage/examples/MetagraphStorage.Demo/MetagraphStorage.Demo.csproj -- --trace-card
+```
+
+Сценарий показывает, как две связи дают два совпадения правила, первое срабатывание создаёт карточку, а второе снимается с очереди после обработки этой записи.
+
 ## Запуск с центральным API
 
 [Руководство по HTTP-режиму](files/code/metagraph-storage/examples/MetagraphStorage.CentralApi/README.md) содержит команды подготовки тестового графа, отправки предложения, его подтверждения и прямого атомарного создания метавершины на тестовых данных. Для этого режима требуется адрес доступного сервера API.

@@ -14,6 +14,7 @@
 using System.Diagnostics;
 using MetagraphAgents;
 using MetagraphAgents.Demo;
+using MetagraphAgents.Net;
 using MetagraphStorage;
 using Npgsql;
 
@@ -50,6 +51,12 @@ async Task<string> Student(string name, int course, string? dept, string group, 
 }
 
 DateTimeOffset D(string date) => DateTimeOffset.Parse(date + "T00:00:00Z");
+
+if (args.Contains("--trace-card"))
+{
+    await TraceCardAsync();
+    return;
+}
 
 async Task Assignment(string teacher, string name, string from, string to)
 {
@@ -154,6 +161,56 @@ void Title(string text)
 {
     Console.WriteLine();
     Console.WriteLine("=== " + text);
+}
+
+async Task TraceCardAsync()
+{
+    Title("Почему создаётся одна карточка, когда правило подходит дважды");
+    var student = await Create("Student", new() { ["name"] = "Иван", ["course"] = 3 });
+    var firstGroup = await Create("Group", new() { ["name"] = "Группа А" });
+    var secondGroup = await Create("Group", new() { ["name"] = "Группа Б" });
+    await AgentCatalog.CreateAgentAsync(writer, DemoAgents.Json(DemoAgents.Cards));
+
+    // Ведём обычный цикл среды по шагам, чтобы показать очередь между обработкой события и исполнением.
+    var tracedEngine = new RuleEngine(ds, writer, new RuleEngineOptions { ProjectAlphaNetwork = false });
+    await tracedEngine.InitializeAsync();
+    var membership = await Commit(
+        new CreateEdge { Source = student, Target = firstGroup, Attrs = { ["label"] = "учится в" } },
+        new CreateEdge { Source = student, Target = secondGroup, Attrs = { ["label"] = "учится в" } });
+    Console.WriteLine($"1. Изменение #{membership.CommitSeq}: Ивана связали с двумя группами одним пакетом.");
+
+    await tracedEngine.ProcessEventsAsync();
+    var matches = tracedEngine.Network.AllActive().ToArray();
+    var pending = tracedEngine.Agenda.PendingCount;
+    if (matches.Length != 2 || pending != matches.Length)
+        throw new InvalidOperationException($"Ожидалось два совпадения в очереди, получено {matches.Length}, ожидают {pending}.");
+
+    string GroupName(Match match) =>
+        tracedEngine.Memory.Get(match.Vars["?g"])!.Get("name")!.Text!;
+
+    var names = string.Join(", ", matches.Select(GroupName).Order(StringComparer.Ordinal));
+    Console.WriteLine($"2. В очереди {pending} совпадения правила «Карточка студента»: {names}.");
+
+    var (_, activation, _) = await tracedEngine.StepAsync();
+    if (activation is null) throw new InvalidOperationException("Очередь не вернула ожидаемое совпадение.");
+    var run = (await tracedEngine.State.LoadRunsAsync())
+        .Single(r => r.RuleId == activation.RuleId && r.MatchKey == activation.Key && r.TriggerSeq == membership.CommitSeq);
+    if (run.Status != RunStatus.Succeeded || run.ResultSeq is not { } resultSeq)
+        throw new InvalidOperationException($"Создание карточки завершилось со статусом {run.Status}: {run.Error}");
+    Console.WriteLine($"3. Первое срабатывание создало карточку для группы «{GroupName(activation.Match)}» в изменении #{resultSeq}.");
+
+    var other = matches.Single(match => match.Key != activation.Key);
+    await tracedEngine.ProcessEventsAsync();
+    var cards = (await (await reader.SnapshotAsync()).ListElementsAsync())
+        .Count(e => e.Active && e.Get("type_name")?.Text == "Карточка");
+    pending = tracedEngine.Agenda.PendingCount;
+    var beforeNot = tracedEngine.Network.PositiveCount;
+    if (pending != 0 || tracedEngine.Agenda.IsLive(other.RuleId, other.Key) ||
+        beforeNot != matches.Length || tracedEngine.Network.AllActive().Any() || cards != 1)
+        throw new InvalidOperationException($"Условие «карточки ещё нет» должно блокировать оба совпадения. " +
+            $"До проверки условия: {beforeNot}, в очереди: {pending}, карточек: {cards}.");
+    Console.WriteLine($"4. Совпадение для группы «{GroupName(other)}» снято с очереди: условие «карточки ещё нет» больше не выполняется.");
+    Console.WriteLine($"Итог: карточек в базе — {cards}, действий в очереди — {pending}.");
 }
 
 /// Дождаться, пока среда успокоится: событий впереди нет, повестка пуста, шаг не выполняется.
