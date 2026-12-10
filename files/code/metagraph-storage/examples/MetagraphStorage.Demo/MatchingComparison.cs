@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Globalization;
-using System.Text.Json;
 using MetagraphAgents.Net;
 using MetagraphAgents.Rules;
 using MetagraphStorage;
+using static MetagraphAgents.Demo.BenchmarkGraph;
 
 namespace MetagraphAgents.Demo;
 
@@ -22,7 +22,7 @@ internal static class MatchingComparison
             Enumerable.Repeat("Asset", 12).ToArray(), ["score"], high: 999, connected: true);
     }
 
-    private static AgentDef LinkedAgent()
+    internal static AgentDef LinkedAgent()
     {
         var rules = Enumerable.Range(0, 1000).Select(threshold => new RuleDef(
             $"Asset score >= {threshold}", 0,
@@ -154,9 +154,4 @@ internal static class MatchingComparison
 
     private static string VertexId(int index) => $"vertex-{index}";
 
-    private static OutboxEvent Attribute(string id, string name, Value value, long seq = 0, bool system = false) =>
-        Event("AttributeChanged", new { element = id, name, system, @new = value }, seq);
-
-    private static OutboxEvent Event(string kind, object payload, long seq = 0) =>
-        new(seq, seq, DateTime.UnixEpoch, kind, "user", "benchmark", null, 0, JsonSerializer.SerializeToElement(payload));
 }

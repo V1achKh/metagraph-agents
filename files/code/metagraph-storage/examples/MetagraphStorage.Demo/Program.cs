@@ -24,6 +24,18 @@ if (args.Contains("--compare-matching"))
     return;
 }
 
+if (args.Contains("--compare-beta"))
+{
+    BetaComparison.Run(Console.Out);
+    return;
+}
+
+if (args.Contains("--beta-card"))
+{
+    BetaCardExample.Run(Console.Out);
+    return;
+}
+
 var cs = Environment.GetEnvironmentVariable("MG_CONNECTION")
          ?? args.FirstOrDefault(a => !a.StartsWith("--"))
          ?? throw new InvalidOperationException("Укажите строку подключения в MG_CONNECTION или первым аргументом");

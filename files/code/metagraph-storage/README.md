@@ -85,6 +85,23 @@ dotnet run --no-build -c Release --project ./files/code/metagraph-storage/exampl
 
 Для каждой нагрузки выполняются 30 шагов прогрева и 120 измеряемых изменений с фиксированным начальным значением генератора. Порядок запуска двух способов чередуется. После **каждого** шага программа сверяет ключи совпадений, а при расхождении прерывает прогон. CSV содержит p50 и p95 времени сопоставления, число проверенных шагов и среднее число правил, выбранных для обработки. Получение события, обновление графа в памяти, проверка равенства, PostgreSQL, HTTP и исполнение действий не входят в замер. Результаты относятся к двум указанным нагрузкам.
 
+## Сравнение TREAT и Rete
+
+Флаг `--compare-beta` запускает две инкрементальные сети. [RuleNetwork](src/MetagraphAgents.Core/Net/RuleNetwork.cs) ищет от изменившегося элемента по связям метаграфа. [BetaRuleNetwork](src/MetagraphAgents.Core/Net/BetaRuleNetwork.cs) хранит частичные совпадения и переиспользует общие начальные участки правил. [Стенд](examples/MetagraphStorage.Demo/BetaComparison.cs) подаёт обеим сетям одинаковые изменения и сверяет ключи активных, появившихся и снятых совпадений. [Отчёт по пяти нагрузкам](benchmarks/rete/README.md) содержит результаты, параметры измерения и CSV всех повторов.
+
+Эксперимент можно запустить без PostgreSQL. Команды для PowerShell из корня репозитория:
+
+```powershell
+dotnet build ./files/code/metagraph-storage/MetagraphStorage.slnx -c Release
+$demo = './files/code/metagraph-storage/examples/MetagraphStorage.Demo'
+$env:DOTNET_TieredCompilation = '0'
+dotnet run --project $demo -c Release --no-build -- --compare-beta
+dotnet run --project $demo -c Release --no-build -- --beta-card
+dotnet test ./files/code/metagraph-storage/tests/MetagraphStorage.Tests -c Release --no-build --filter "FullyQualifiedName~BetaNetworkTests|FullyQualifiedName~CorrelatedAbsenceTests"
+```
+
+Команда `--beta-card` подаёт события [правила карточки](examples/agents/cards.json) в память. Она показывает, как две группы дают два совпадения и как созданная карточка блокирует оба. Результат сверяется с основной сетью и независимым полным поиском. Для показа записи карточки в PostgreSQL используется `--trace-card`.
+
 ## Проверки
 
 - [StorageTests.cs](tests/MetagraphStorage.Tests/StorageTests.cs) проверяет транзакции, повторную отправку пакетов, историю, предусловия и работу писателя.
